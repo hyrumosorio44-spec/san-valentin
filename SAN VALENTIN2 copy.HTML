@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>San Valentín</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:pink;
+    font-family:Arial;
+}
+
+/* Texto latiendo */
+.LOVE_YOU {
+    position:absolute;
+    width:90%;
+    left:50%;
+    top:55%;
+    transform:translateX(-50%);
+    text-align:center;
+    font-size:3rem;
+    color:white;
+    animation: latido 1s infinite;
+}
+
+@keyframes latido{
+    0%   { transform:translateX(-50%) scale(1); text-shadow:0 0 10px white;}
+    50%  { transform:translateX(-50%) scale(1.2); text-shadow:0 0 25px red;}
+    100% { transform:translateX(-50%) scale(1); text-shadow:0 0 10px white;}
+}
+
+h1{
+    position:absolute;
+    width:100%;
+    text-align:center;
+    top:40%;
+    color:white;
+    font-size:48px;
+}
+
+/* GIF caminando */
+#persona{
+    position:absolute;
+    bottom:40px;
+    width:200px;
+    animation: caminar 10s linear infinite alternate;
+}
+
+@keyframes caminar{
+    from{ left:20px; }
+    to{ left: calc(100% - 220px); }
+}
+
+/* Besos */
+.beso{
+    position:absolute;
+    font-size:28px;
+    animation: volar 2s linear forwards;
+}
+
+@keyframes volar{
+    0%{ transform:translate(0,0); opacity:1; }
+    100%{ transform:translate(-220px,-180px); opacity:0; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Feliz San Valentín</h1>
+<div class="LOVE_YOU">TE AMO</div>
+
+<img src="persona.gif" id="persona">
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let hearts = [];
+
+for(let i=0;i<25;i++){
+    hearts.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        size: 20 + Math.random()*20,
+        speed: 1 + Math.random()*2
+    });
+}
+
+function drawHeart(x,y,size){
+    ctx.fillStyle="red";
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.bezierCurveTo(x-size/2,y-size/2,x-size,y+size/3,x,y+size);
+    ctx.bezierCurveTo(x+size,y+size/3,x+size/2,y-size/2,x,y);
+    ctx.fill();
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    hearts.forEach(h=>{
+        drawHeart(h.x,h.y,h.size);
+        h.y -= h.speed;
+
+        if(h.y < -20){
+            h.y = canvas.height + 20;
+            h.x = Math.random()*canvas.width;
+        }
+    });
+
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* Besos desde posición real del GIF en movimiento */
+setInterval(()=>{
+    const img = document.getElementById("persona");
+    const rect = img.getBoundingClientRect();
+
+    const beso = document.createElement("div");
+    beso.innerHTML = "💋";
+    beso.className = "beso";
+
+    beso.style.left = (rect.left + rect.width*0.5) + "px";
+    beso.style.top  = (rect.top + rect.height*0.3) + "px";
+
+    document.body.appendChild(beso);
+    setTimeout(()=> beso.remove(), 2000);
+}, 500);
+</script>
+
+</body>
+</html>
